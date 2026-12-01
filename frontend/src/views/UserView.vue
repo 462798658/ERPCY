@@ -27,7 +27,7 @@ const query = reactive<{ pageNum: number; pageSize: number; keyword: string; sta
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('新增员工')
-const editingId = ref<number | null>(null)
+const editingId = ref<string | null>(null)
 const saving = ref(false)
 const form = reactive({
   username: '',
@@ -35,8 +35,8 @@ const form = reactive({
   displayName: '',
   phone: '',
   status: 1,
-  roleIds: [] as number[],
-  storeIds: [] as number[]
+  roleIds: [] as string[],
+  storeIds: [] as string[]
 })
 
 async function loadUsers() {

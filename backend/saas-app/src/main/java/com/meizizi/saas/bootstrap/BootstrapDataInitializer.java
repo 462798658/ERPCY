@@ -41,10 +41,16 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     private static final Long DEMO_TENANT_ID = 1001L;
 
     private static final List<Long> HQ_ADMIN_MENU_IDS = List.of(
-            1001L, 2000L, 2001L, 2002L, 2004L,
+            1001L, 2000L, 2001L, 2002L, 2004L, 2005L, 3000L, 3001L, 3002L, 3003L,
             2101L, 2102L, 2103L, 2104L, 2105L,
-            2201L, 2202L, 2203L, 2204L);
-    private static final List<Long> STORE_MANAGER_MENU_IDS = List.of(1001L, 2004L);
+            2201L, 2202L, 2203L, 2204L,
+            2301L, 2302L, 2303L, 2304L,
+            2401L, 2402L, 2403L, 2404L,
+            3101L, 3102L, 3103L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L);
+    private static final List<Long> STORE_MANAGER_MENU_IDS = List.of(
+            1001L, 2004L, 2005L, 3000L, 3001L, 3002L, 3003L,
+            2304L, 2401L, 2402L, 2403L, 2404L,
+            3101L, 3102L, 3103L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L);
 
     private final PlatTenantMapper tenantMapper;
     private final SysUserMapper userMapper;

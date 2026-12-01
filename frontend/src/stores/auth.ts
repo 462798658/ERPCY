@@ -10,20 +10,16 @@ export const useAuthStore = defineStore('auth', () => {
   const stores = ref<StoreVO[]>([])
   const menus = ref<MenuVO[]>([])
   const permissions = ref<string[]>([])
-  const currentStoreId = ref<number | null>(readStoredStore())
+  const currentStoreId = ref<string | null>(readStoredStore())
 
   const isLoggedIn = computed(() => Boolean(token.value))
 
-  function readStoredStore(): number | null {
+  function readStoredStore(): string | null {
     const raw = localStorage.getItem(STORE_KEY)
-    if (!raw) {
-      return null
-    }
-    const value = Number(raw)
-    return Number.isFinite(value) ? value : null
+    return raw && raw.trim() ? raw.trim() : null
   }
 
-  function applyCurrentStore(serverValue: number | null) {
+  function applyCurrentStore(serverValue: string | null) {
     const stored = readStoredStore()
     if (stored !== null && stores.value.some((store) => store.id === stored)) {
       currentStoreId.value = stored
@@ -60,7 +56,7 @@ export const useAuthStore = defineStore('auth', () => {
     applyCurrentStore(result.currentStoreId)
   }
 
-  function setCurrentStore(storeId: number | null) {
+  function setCurrentStore(storeId: string | null) {
     currentStoreId.value = storeId
     if (storeId === null) {
       localStorage.removeItem(STORE_KEY)

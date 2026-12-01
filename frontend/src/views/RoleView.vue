@@ -13,11 +13,11 @@ const treeProps = { label: 'name', children: 'children' }
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('新增角色')
-const editingId = ref<number | null>(null)
+const editingId = ref<string | null>(null)
 const editingBuiltIn = ref(false)
 const saving = ref(false)
 const treeKey = ref(0)
-const checkedMenuIds = ref<number[]>([])
+const checkedMenuIds = ref<string[]>([])
 const form = reactive({
   code: '',
   name: '',
@@ -81,7 +81,7 @@ async function save() {
     ElMessage.warning('请填写角色编码和名称')
     return
   }
-  const menuIds = treeRef.value ? (treeRef.value.getCheckedKeys(false) as number[]) : []
+  const menuIds = treeRef.value ? (treeRef.value.getCheckedKeys(false) as string[]) : []
   saving.value = true
   try {
     const payload = { ...form, menuIds }

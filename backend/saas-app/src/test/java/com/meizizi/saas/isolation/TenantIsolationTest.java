@@ -101,8 +101,8 @@ class TenantIsolationTest {
         mockMvc.perform(get("/api/v1/stores").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
-                .andExpect(jsonPath("$.data[0].id").value(101))
-                .andExpect(jsonPath("$.data[1].id").value(102));
+                .andExpect(jsonPath("$.data[0].id").value("101"))
+                .andExpect(jsonPath("$.data[1].id").value("102"));
     }
 
     @Test

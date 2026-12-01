@@ -11,7 +11,7 @@ const router = useRouter()
 const activeMenu = computed(() => route.path)
 const storeValue = computed({
   get: () => auth.currentStoreId,
-  set: (value: number | null) => auth.setCurrentStore(value)
+  set: (value: string | null) => auth.setCurrentStore(value)
 })
 
 onMounted(() => {

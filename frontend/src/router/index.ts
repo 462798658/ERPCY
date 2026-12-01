@@ -29,6 +29,30 @@ const router = createRouter({
           meta: { title: '门店管理', permission: 'store:list' }
         },
         {
+          path: 'stores/tables',
+          name: 'tables',
+          component: () => import('../views/TableView.vue'),
+          meta: { title: '桌台管理', permission: 'table:list' }
+        },
+        {
+          path: 'menu/categories',
+          name: 'dish-categories',
+          component: () => import('../views/CategoryView.vue'),
+          meta: { title: '菜品分类', permission: 'dish:category:list' }
+        },
+        {
+          path: 'menu/dishes',
+          name: 'dishes',
+          component: () => import('../views/DishView.vue'),
+          meta: { title: '菜品列表', permission: 'dish:list' }
+        },
+        {
+          path: 'menu/attributes',
+          name: 'dish-attributes',
+          component: () => import('../views/AttributesView.vue'),
+          meta: { title: '规格与做法', permission: 'dish:attr:list' }
+        },
+        {
           path: 'system/users',
           name: 'users',
           component: () => import('../views/UserView.vue'),

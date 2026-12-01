@@ -14,8 +14,8 @@ export interface UserPayload {
   displayName?: string
   phone?: string
   status?: number
-  roleIds?: number[]
-  storeIds?: number[]
+  roleIds?: string[]
+  storeIds?: string[]
 }
 
 export function pageUsers(query: UserQuery) {
@@ -26,18 +26,18 @@ export function createUser(payload: UserPayload) {
   return request.post<UserVO>('/users', payload)
 }
 
-export function updateUser(id: number, payload: UserPayload) {
+export function updateUser(id: string, payload: UserPayload) {
   return request.put<UserVO>(`/users/${id}`, payload)
 }
 
-export function deleteUser(id: number) {
+export function deleteUser(id: string) {
   return request.delete<void>(`/users/${id}`)
 }
 
-export function updateUserStatus(id: number, status: number) {
+export function updateUserStatus(id: string, status: number) {
   return request.patch<void>(`/users/${id}/status`, { status })
 }
 
-export function resetUserPassword(id: number, password?: string) {
+export function resetUserPassword(id: string, password?: string) {
   return request.post<void>(`/users/${id}/reset-password`, { password })
 }

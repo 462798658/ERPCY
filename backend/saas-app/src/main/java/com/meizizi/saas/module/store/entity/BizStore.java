@@ -3,6 +3,8 @@ package com.meizizi.saas.module.store.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
+import java.time.LocalTime;
+
 @TableName("biz_store")
 public class BizStore extends TenantBaseEntity {
 
@@ -10,6 +12,9 @@ public class BizStore extends TenantBaseEntity {
     private String name;
     private String address;
     private String phone;
+    private LocalTime openTime;
+    private LocalTime closeTime;
+    private String businessDays;
     private Integer status;
 
     public String getStoreCode() {
@@ -50,5 +55,29 @@ public class BizStore extends TenantBaseEntity {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public LocalTime getOpenTime() {
+        return openTime;
+    }
+
+    public void setOpenTime(LocalTime openTime) {
+        this.openTime = openTime;
+    }
+
+    public LocalTime getCloseTime() {
+        return closeTime;
+    }
+
+    public void setCloseTime(LocalTime closeTime) {
+        this.closeTime = closeTime;
+    }
+
+    public String getBusinessDays() {
+        return businessDays;
+    }
+
+    public void setBusinessDays(String businessDays) {
+        this.businessDays = businessDays;
     }
 }

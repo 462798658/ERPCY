@@ -14,4 +14,7 @@ public interface SysUserStoreMapper extends BaseMapper<SysUserStore> {
      */
     @Delete("DELETE FROM sys_user_store WHERE user_id = #{userId}")
     int deleteByUserId(@Param("userId") Long userId);
+
+    @Delete("DELETE FROM sys_user_store WHERE store_id = #{storeId}")
+    int deleteByStoreId(@Param("storeId") Long storeId);
 }

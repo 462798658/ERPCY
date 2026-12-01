@@ -6,7 +6,7 @@ export interface RolePayload {
   name: string
   dataScope: string
   status: number
-  menuIds: number[]
+  menuIds: string[]
 }
 
 export function listRoles() {
@@ -17,14 +17,14 @@ export function createRole(payload: RolePayload) {
   return request.post<RoleVO>('/roles', payload)
 }
 
-export function updateRole(id: number, payload: RolePayload) {
+export function updateRole(id: string, payload: RolePayload) {
   return request.put<RoleVO>(`/roles/${id}`, payload)
 }
 
-export function deleteRole(id: number) {
+export function deleteRole(id: string) {
   return request.delete<void>(`/roles/${id}`)
 }
 
-export function assignRoleMenus(id: number, menuIds: number[]) {
+export function assignRoleMenus(id: string, menuIds: string[]) {
   return request.put<void>(`/roles/${id}/menus`, { menuIds })
 }
