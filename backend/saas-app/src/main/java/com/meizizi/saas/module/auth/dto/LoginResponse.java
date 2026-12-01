@@ -8,6 +8,9 @@ public record LoginResponse(
         String token,
         long expiresIn,
         UserInfo user,
-        List<StoreVO> stores
+        List<StoreVO> stores,
+        List<MenuVO> menus,
+        List<String> permissions,
+        Long currentStoreId
 ) {
 }

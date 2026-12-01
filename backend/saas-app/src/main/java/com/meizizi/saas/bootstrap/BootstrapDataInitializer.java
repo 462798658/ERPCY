@@ -3,10 +3,12 @@ package com.meizizi.saas.bootstrap;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.meizizi.saas.framework.tenant.TenantContext;
 import com.meizizi.saas.module.auth.entity.SysRole;
+import com.meizizi.saas.module.auth.entity.SysRoleMenu;
 import com.meizizi.saas.module.auth.entity.SysUser;
 import com.meizizi.saas.module.auth.entity.SysUserRole;
 import com.meizizi.saas.module.auth.entity.SysUserStore;
 import com.meizizi.saas.module.auth.mapper.SysRoleMapper;
+import com.meizizi.saas.module.auth.mapper.SysRoleMenuMapper;
 import com.meizizi.saas.module.auth.mapper.SysUserMapper;
 import com.meizizi.saas.module.auth.mapper.SysUserRoleMapper;
 import com.meizizi.saas.module.auth.mapper.SysUserStoreMapper;
@@ -27,8 +29,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 演示数据初始化：租户 demo、管理员与店长账号、两家门店。
- * 已存在租户时跳过，保证幂等。生产环境请设置 saas.bootstrap.enabled=false。
+ * 演示数据初始化：租户 demo、管理员与店长账号、两家门店与角色菜单。
+ * 逐实体幂等：已存在的记录跳过，缺失的补齐，便于既有库升级。生产环境请设置 saas.bootstrap.enabled=false。
  */
 @Component
 public class BootstrapDataInitializer implements ApplicationRunner {
@@ -37,16 +39,17 @@ public class BootstrapDataInitializer implements ApplicationRunner {
 
     private static final String DEMO_TENANT_CODE = "demo";
     private static final Long DEMO_TENANT_ID = 1001L;
-    private static final Long DEMO_ADMIN_USER_ID = 100101L;
-    private static final Long DEMO_MANAGER_USER_ID = 100102L;
-    private static final Long HQ_ADMIN_ROLE_ID = 100201L;
-    private static final Long STORE_MANAGER_ROLE_ID = 100202L;
-    private static final Long STORE_1_ID = 100301L;
-    private static final Long STORE_2_ID = 100302L;
+
+    private static final List<Long> HQ_ADMIN_MENU_IDS = List.of(
+            1001L, 2000L, 2001L, 2002L, 2004L,
+            2101L, 2102L, 2103L, 2104L, 2105L,
+            2201L, 2202L, 2203L, 2204L);
+    private static final List<Long> STORE_MANAGER_MENU_IDS = List.of(1001L, 2004L);
 
     private final PlatTenantMapper tenantMapper;
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
+    private final SysRoleMenuMapper roleMenuMapper;
     private final SysUserRoleMapper userRoleMapper;
     private final SysUserStoreMapper userStoreMapper;
     private final BizStoreMapper storeMapper;
@@ -56,6 +59,7 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     public BootstrapDataInitializer(PlatTenantMapper tenantMapper,
                                     SysUserMapper userMapper,
                                     SysRoleMapper roleMapper,
+                                    SysRoleMenuMapper roleMenuMapper,
                                     SysUserRoleMapper userRoleMapper,
                                     SysUserStoreMapper userStoreMapper,
                                     BizStoreMapper storeMapper,
@@ -64,6 +68,7 @@ public class BootstrapDataInitializer implements ApplicationRunner {
         this.tenantMapper = tenantMapper;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
+        this.roleMenuMapper = roleMenuMapper;
         this.userRoleMapper = userRoleMapper;
         this.userStoreMapper = userStoreMapper;
         this.storeMapper = storeMapper;
@@ -77,29 +82,41 @@ public class BootstrapDataInitializer implements ApplicationRunner {
         if (!enabled) {
             return;
         }
-        Long exists = tenantMapper.selectCount(
-                Wrappers.<PlatTenant>lambdaQuery().eq(PlatTenant::getCode, DEMO_TENANT_CODE));
-        if (exists != null && exists > 0) {
-            log.info("演示租户已存在，跳过初始化");
-            return;
-        }
-
-        createTenant();
+        ensureTenant();
 
         TenantContext.set(new TenantContext.Holder(
                 DEMO_TENANT_ID, 0L, "system", List.of(), List.of(), null, false, null));
         try {
-            createRoles();
-            createStores();
-            createAdmin();
-            createStoreManager();
+            Long hqAdminRoleId = ensureRole(100201L, "HQ_ADMIN", "总部管理员", "ALL");
+            Long storeManagerRoleId = ensureRole(100202L, "STORE_MANAGER", "门店店长", "STORE");
+            Long store1Id = ensureStore(100301L, "S001", "小鹿中心店",
+                    "上海市黄浦区南京东路 1 号", "021-00000001");
+            Long store2Id = ensureStore(100302L, "S002", "小鹿万象城店",
+                    "上海市闵行区吴中路 1599 号", "021-00000002");
+            Long adminId = ensureUser(100101L, "admin", "admin123", "演示管理员", "13800000000", true);
+            Long managerId = ensureUser(100102L, "manager", "manager123", "中心店店长", "13900000000", false);
+
+            ensureUserRole(adminId, hqAdminRoleId);
+            ensureUserStore(adminId, store1Id);
+            ensureUserStore(adminId, store2Id);
+            ensureUserRole(managerId, storeManagerRoleId);
+            ensureUserStore(managerId, store1Id);
+
+            ensureRoleMenus(hqAdminRoleId, HQ_ADMIN_MENU_IDS);
+            ensureRoleMenus(storeManagerRoleId, STORE_MANAGER_MENU_IDS);
+
             log.info("演示数据初始化完成：租户 demo，管理员 admin/admin123，店长 manager/manager123");
         } finally {
             TenantContext.clear();
         }
     }
 
-    private void createTenant() {
+    private void ensureTenant() {
+        Long exists = tenantMapper.selectCount(
+                Wrappers.<PlatTenant>lambdaQuery().eq(PlatTenant::getCode, DEMO_TENANT_CODE));
+        if (exists != null && exists > 0) {
+            return;
+        }
         PlatTenant tenant = new PlatTenant();
         tenant.setId(DEMO_TENANT_ID);
         tenant.setCode(DEMO_TENANT_CODE);
@@ -109,90 +126,97 @@ public class BootstrapDataInitializer implements ApplicationRunner {
         tenantMapper.insert(tenant);
     }
 
-    private void createRoles() {
-        SysRole hqAdmin = new SysRole();
-        hqAdmin.setId(HQ_ADMIN_ROLE_ID);
-        hqAdmin.setCode("HQ_ADMIN");
-        hqAdmin.setName("总部管理员");
-        hqAdmin.setDataScope("ALL");
-        hqAdmin.setBuiltIn(1);
-        hqAdmin.setStatus(1);
-        roleMapper.insert(hqAdmin);
-
-        SysRole storeManager = new SysRole();
-        storeManager.setId(STORE_MANAGER_ROLE_ID);
-        storeManager.setCode("STORE_MANAGER");
-        storeManager.setName("门店店长");
-        storeManager.setDataScope("STORE");
-        storeManager.setBuiltIn(1);
-        storeManager.setStatus(1);
-        roleMapper.insert(storeManager);
+    private Long ensureRole(Long id, String code, String name, String dataScope) {
+        SysRole existing = roleMapper.selectOne(
+                Wrappers.<SysRole>lambdaQuery().eq(SysRole::getCode, code).last("limit 1"));
+        if (existing != null) {
+            return existing.getId();
+        }
+        SysRole role = new SysRole();
+        role.setId(id);
+        role.setCode(code);
+        role.setName(name);
+        role.setDataScope(dataScope);
+        role.setBuiltIn(1);
+        role.setStatus(1);
+        roleMapper.insert(role);
+        return role.getId();
     }
 
-    private void createStores() {
-        BizStore store1 = new BizStore();
-        store1.setId(STORE_1_ID);
-        store1.setStoreCode("S001");
-        store1.setName("小鹿中心店");
-        store1.setAddress("上海市黄浦区南京东路 1 号");
-        store1.setPhone("021-00000001");
-        store1.setStatus(1);
-        storeMapper.insert(store1);
-
-        BizStore store2 = new BizStore();
-        store2.setId(STORE_2_ID);
-        store2.setStoreCode("S002");
-        store2.setName("小鹿万象城店");
-        store2.setAddress("上海市闵行区吴中路 1599 号");
-        store2.setPhone("021-00000002");
-        store2.setStatus(1);
-        storeMapper.insert(store2);
+    private Long ensureStore(Long id, String code, String name, String address, String phone) {
+        BizStore existing = storeMapper.selectOne(
+                Wrappers.<BizStore>lambdaQuery().eq(BizStore::getStoreCode, code).last("limit 1"));
+        if (existing != null) {
+            return existing.getId();
+        }
+        BizStore store = new BizStore();
+        store.setId(id);
+        store.setStoreCode(code);
+        store.setName(name);
+        store.setAddress(address);
+        store.setPhone(phone);
+        store.setStatus(1);
+        storeMapper.insert(store);
+        return store.getId();
     }
 
-    private void createAdmin() {
-        SysUser admin = new SysUser();
-        admin.setId(DEMO_ADMIN_USER_ID);
-        admin.setUsername("admin");
-        admin.setPassword(passwordEncoder.encode("admin123"));
-        admin.setDisplayName("演示管理员");
-        admin.setPhone("13800000000");
-        admin.setStatus(1);
-        admin.setIsAdmin(true);
-        userMapper.insert(admin);
-
-        bindRole(DEMO_ADMIN_USER_ID, HQ_ADMIN_ROLE_ID, 200101L);
-        bindStore(DEMO_ADMIN_USER_ID, STORE_1_ID, 300101L);
-        bindStore(DEMO_ADMIN_USER_ID, STORE_2_ID, 300102L);
+    private Long ensureUser(Long id, String username, String rawPassword, String displayName,
+                            String phone, boolean admin) {
+        SysUser existing = userMapper.selectOne(
+                Wrappers.<SysUser>lambdaQuery().eq(SysUser::getUsername, username).last("limit 1"));
+        if (existing != null) {
+            return existing.getId();
+        }
+        SysUser user = new SysUser();
+        user.setId(id);
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setDisplayName(displayName);
+        user.setPhone(phone);
+        user.setStatus(1);
+        user.setIsAdmin(admin);
+        userMapper.insert(user);
+        return user.getId();
     }
 
-    private void createStoreManager() {
-        SysUser manager = new SysUser();
-        manager.setId(DEMO_MANAGER_USER_ID);
-        manager.setUsername("manager");
-        manager.setPassword(passwordEncoder.encode("manager123"));
-        manager.setDisplayName("中心店店长");
-        manager.setPhone("13900000000");
-        manager.setStatus(1);
-        manager.setIsAdmin(false);
-        userMapper.insert(manager);
-
-        bindRole(DEMO_MANAGER_USER_ID, STORE_MANAGER_ROLE_ID, 200102L);
-        bindStore(DEMO_MANAGER_USER_ID, STORE_1_ID, 300103L);
-    }
-
-    private void bindRole(Long userId, Long roleId, Long id) {
+    private void ensureUserRole(Long userId, Long roleId) {
+        Long exists = userRoleMapper.selectCount(Wrappers.<SysUserRole>lambdaQuery()
+                .eq(SysUserRole::getUserId, userId)
+                .eq(SysUserRole::getRoleId, roleId));
+        if (exists != null && exists > 0) {
+            return;
+        }
         SysUserRole relation = new SysUserRole();
-        relation.setId(id);
         relation.setUserId(userId);
         relation.setRoleId(roleId);
         userRoleMapper.insert(relation);
     }
 
-    private void bindStore(Long userId, Long storeId, Long id) {
+    private void ensureUserStore(Long userId, Long storeId) {
+        Long exists = userStoreMapper.selectCount(Wrappers.<SysUserStore>lambdaQuery()
+                .eq(SysUserStore::getUserId, userId)
+                .eq(SysUserStore::getStoreId, storeId));
+        if (exists != null && exists > 0) {
+            return;
+        }
         SysUserStore relation = new SysUserStore();
-        relation.setId(id);
         relation.setUserId(userId);
         relation.setStoreId(storeId);
         userStoreMapper.insert(relation);
+    }
+
+    private void ensureRoleMenus(Long roleId, List<Long> menuIds) {
+        for (Long menuId : menuIds) {
+            Long exists = roleMenuMapper.selectCount(Wrappers.<SysRoleMenu>lambdaQuery()
+                    .eq(SysRoleMenu::getRoleId, roleId)
+                    .eq(SysRoleMenu::getMenuId, menuId));
+            if (exists != null && exists > 0) {
+                continue;
+            }
+            SysRoleMenu relation = new SysRoleMenu();
+            relation.setRoleId(roleId);
+            relation.setMenuId(menuId);
+            roleMenuMapper.insert(relation);
+        }
     }
 }

@@ -9,12 +9,20 @@ const route = useRoute()
 const router = useRouter()
 
 const activeMenu = computed(() => route.path)
+const storeValue = computed({
+  get: () => auth.currentStoreId,
+  set: (value: number | null) => auth.setCurrentStore(value)
+})
 
 onMounted(() => {
   if (!auth.user) {
     auth.loadCurrent().catch(() => undefined)
   }
 })
+
+function handleStoreChange() {
+  window.location.reload()
+}
 
 async function handleLogout() {
   try {
@@ -32,13 +40,49 @@ async function handleLogout() {
     <el-aside width="220px" class="aside">
       <div class="brand">小鹿餐饮 SaaS</div>
       <el-menu :default-active="activeMenu" router class="menu">
-        <el-menu-item index="/dashboard">工作台</el-menu-item>
-        <el-menu-item index="/stores">门店管理</el-menu-item>
+        <template v-for="menu in auth.menus" :key="menu.id">
+          <el-sub-menu
+            v-if="menu.children && menu.children.length"
+            :index="menu.path || String(menu.id)"
+          >
+            <template #title>
+              <span>{{ menu.name }}</span>
+            </template>
+            <el-menu-item
+              v-for="child in menu.children"
+              :key="child.id"
+              :index="child.path || String(child.id)"
+            >
+              {{ child.name }}
+            </el-menu-item>
+          </el-sub-menu>
+          <el-menu-item v-else-if="menu.path" :index="menu.path">
+            {{ menu.name }}
+          </el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
     <el-container>
       <el-header class="header">
-        <div class="tenant">{{ auth.user?.tenantName ?? '' }}</div>
+        <div class="tenant">
+          {{ auth.user?.tenantName ?? '' }}
+          <el-select
+            v-if="auth.stores.length > 1"
+            v-model="storeValue"
+            class="store-select"
+            size="small"
+            clearable
+            placeholder="全部门店"
+            @change="handleStoreChange"
+          >
+            <el-option
+              v-for="store in auth.stores"
+              :key="store.id"
+              :label="store.name"
+              :value="store.id"
+            />
+          </el-select>
+        </div>
         <div class="user">
           <span class="username">{{ auth.user?.displayName || auth.user?.username }}</span>
           <el-tag v-if="auth.user?.admin" size="small" type="success">管理员</el-tag>
@@ -80,13 +124,18 @@ async function handleLogout() {
   background-color: transparent;
 }
 
-.menu :deep(.el-menu-item) {
+.menu :deep(.el-menu-item),
+.menu :deep(.el-sub-menu__title) {
   color: rgba(255, 255, 255, 0.75);
 }
 
 .menu :deep(.el-menu-item.is-active) {
   color: #fff;
   background-color: #409eff;
+}
+
+.menu :deep(.el-sub-menu .el-menu-item) {
+  background-color: #1a2634;
 }
 
 .header {
@@ -98,8 +147,15 @@ async function handleLogout() {
 }
 
 .tenant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 15px;
   font-weight: 500;
+}
+
+.store-select {
+  width: 180px;
 }
 
 .user {

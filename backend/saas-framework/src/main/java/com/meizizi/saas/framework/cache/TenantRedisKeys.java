@@ -16,4 +16,16 @@ public final class TenantRedisKeys {
     public static String dict(Long tenantId, String type) {
         return "saas:" + tenantId + ":cache:dict:" + type;
     }
+
+    public static String captcha(String captchaId) {
+        return "saas:captcha:" + captchaId;
+    }
+
+    public static String loginFail(Long tenantId, String username) {
+        return "saas:" + tenantId + ":auth:login-fail:" + username;
+    }
+
+    public static String loginLock(Long tenantId, String username) {
+        return "saas:" + tenantId + ":auth:login-lock:" + username;
+    }
 }

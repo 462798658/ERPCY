@@ -9,6 +9,7 @@ import com.meizizi.saas.framework.tenant.TenantContext;
 import com.meizizi.saas.module.auth.dto.CurrentUserResponse;
 import com.meizizi.saas.module.auth.dto.LoginRequest;
 import com.meizizi.saas.module.auth.dto.LoginResponse;
+import com.meizizi.saas.module.auth.dto.MenuVO;
 import com.meizizi.saas.module.auth.dto.UserInfo;
 import com.meizizi.saas.module.auth.entity.SysLoginLog;
 import com.meizizi.saas.module.auth.entity.SysRole;
@@ -34,6 +35,9 @@ public class AuthService {
     private final SysUserMapper userMapper;
     private final SysLoginLogMapper loginLogMapper;
     private final UserPermissionService permissionService;
+    private final MenuService menuService;
+    private final CaptchaService captchaService;
+    private final LoginAttemptService loginAttemptService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthSessionService authSessionService;
@@ -42,6 +46,9 @@ public class AuthService {
                        SysUserMapper userMapper,
                        SysLoginLogMapper loginLogMapper,
                        UserPermissionService permissionService,
+                       MenuService menuService,
+                       CaptchaService captchaService,
+                       LoginAttemptService loginAttemptService,
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
                        AuthSessionService authSessionService) {
@@ -49,15 +56,23 @@ public class AuthService {
         this.userMapper = userMapper;
         this.loginLogMapper = loginLogMapper;
         this.permissionService = permissionService;
+        this.menuService = menuService;
+        this.captchaService = captchaService;
+        this.loginAttemptService = loginAttemptService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authSessionService = authSessionService;
     }
 
     public LoginResponse login(LoginRequest request, String clientIp) {
+        captchaService.validate(request.captchaId(), request.captchaCode());
+
         PlatTenant tenant = tenantService.requireActive(request.tenantCode());
+        Long tenantId = tenant.getId();
+        loginAttemptService.assertNotLocked(tenantId, request.username());
+
         TenantContext.set(new TenantContext.Holder(
-                tenant.getId(), null, null, List.of(), List.of(), null, false, null));
+                tenantId, null, null, List.of(), List.of(), null, false, null));
 
         try {
             SysUser user = userMapper.selectOne(
@@ -66,30 +81,38 @@ public class AuthService {
                             .last("limit 1")
             );
             if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
-                recordLoginLog(tenant.getId(), user == null ? null : user.getId(),
+                recordLoginLog(tenantId, user == null ? null : user.getId(),
                         request.username(), clientIp, 0, "账号或密码错误");
+                loginAttemptService.recordFailure(tenantId, request.username());
                 throw new BizException(ErrorCode.UNAUTHORIZED.getCode(), "账号或密码错误");
             }
             if (user.getStatus() == null || user.getStatus() != 1) {
-                recordLoginLog(tenant.getId(), user.getId(), request.username(), clientIp, 0, "账号已停用");
+                recordLoginLog(tenantId, user.getId(), request.username(), clientIp, 0, "账号已停用");
                 throw new BizException(ErrorCode.UNAUTHORIZED.getCode(), "账号已停用");
             }
+
+            loginAttemptService.clear(tenantId, request.username());
 
             boolean admin = Boolean.TRUE.equals(user.getIsAdmin());
             List<SysRole> roles = permissionService.loadRoles(user.getId());
             List<String> roleCodes = UserPermissionService.roleCodes(roles);
             List<StoreVO> stores = permissionService.loadStores(user.getId(), admin, roles);
+            List<String> permissions = menuService.permissionsForRoles(admin, roles);
+            List<MenuVO> menus = menuService.routableTree(admin, roles);
 
             String token = jwtService.createToken(tenant.getId(), user.getId(),
                     user.getUsername(), roleCodes, admin);
             JwtClaims claims = jwtService.parse(token);
-            authSessionService.register(claims, jwtService.getExpiresInSeconds());
+            AccessSnapshot snapshot = new AccessSnapshot(roleCodes, permissions,
+                    stores.stream().map(StoreVO::id).toList());
+            authSessionService.register(claims, snapshot, jwtService.getExpiresInSeconds());
 
-            recordLoginLog(tenant.getId(), user.getId(), request.username(), clientIp, 1, "登录成功");
+            recordLoginLog(tenantId, user.getId(), request.username(), clientIp, 1, "登录成功");
 
             UserInfo userInfo = new UserInfo(user.getId(), user.getUsername(), user.getDisplayName(),
                     tenant.getId(), tenant.getName(), roleCodes, admin);
-            return new LoginResponse(token, jwtService.getExpiresInSeconds(), userInfo, stores);
+            return new LoginResponse(token, jwtService.getExpiresInSeconds(), userInfo,
+                    stores, menus, permissions, null);
         } finally {
             TenantContext.clear();
         }
@@ -112,10 +135,18 @@ public class AuthService {
         List<SysRole> roles = permissionService.loadRoles(userId);
         List<String> roleCodes = UserPermissionService.roleCodes(roles);
         List<StoreVO> stores = permissionService.loadStores(userId, admin, roles);
+        List<String> permissions = menuService.permissionsForRoles(admin, roles);
+        List<MenuVO> menus = menuService.routableTree(admin, roles);
+
+        AccessSnapshot snapshot = new AccessSnapshot(roleCodes, permissions,
+                stores.stream().map(StoreVO::id).toList());
+        authSessionService.refresh(tenantId, userId, TenantContext.getJti(), snapshot,
+                jwtService.getExpiresInSeconds());
 
         UserInfo userInfo = new UserInfo(user.getId(), user.getUsername(), user.getDisplayName(),
                 tenantId, tenant.getName(), roleCodes, admin);
-        return new CurrentUserResponse(userInfo, stores);
+        return new CurrentUserResponse(userInfo, stores, menus, permissions,
+                TenantContext.getCurrentStoreId());
     }
 
     public void logout() {

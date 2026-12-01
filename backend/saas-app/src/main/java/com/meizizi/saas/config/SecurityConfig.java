@@ -3,6 +3,7 @@ package com.meizizi.saas.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meizizi.saas.framework.security.JwtService;
 import com.meizizi.saas.module.auth.service.AuthSessionService;
+import com.meizizi.saas.module.auth.service.UserAccessService;
 import com.meizizi.saas.module.tenant.service.TenantService;
 import com.meizizi.saas.security.JwtAuthenticationFilter;
 import com.meizizi.saas.security.RestAccessDeniedHandler;
@@ -11,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -24,6 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -32,10 +35,12 @@ public class SecurityConfig {
                                                    RestAccessDeniedHandler accessDeniedHandler,
                                                    JwtService jwtService,
                                                    AuthSessionService authSessionService,
+                                                   UserAccessService userAccessService,
                                                    TenantService tenantService,
                                                    ObjectMapper objectMapper) throws Exception {
         JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(jwtService, authSessionService, tenantService, objectMapper);
+                new JwtAuthenticationFilter(jwtService, authSessionService, userAccessService,
+                        tenantService, objectMapper);
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -44,6 +49,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/v1/auth/login",
+                                "/api/v1/auth/captcha",
                                 "/actuator/health",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

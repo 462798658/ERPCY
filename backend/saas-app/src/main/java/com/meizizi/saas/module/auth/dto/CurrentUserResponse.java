@@ -6,6 +6,9 @@ import java.util.List;
 
 public record CurrentUserResponse(
         UserInfo user,
-        List<StoreVO> stores
+        List<StoreVO> stores,
+        List<MenuVO> menus,
+        List<String> permissions,
+        Long currentStoreId
 ) {
 }

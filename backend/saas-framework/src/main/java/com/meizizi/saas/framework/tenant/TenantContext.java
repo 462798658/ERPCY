@@ -35,6 +35,16 @@ public final class TenantContext {
         return holder == null ? null : holder.jti();
     }
 
+    public static List<Long> getStoreIds() {
+        Holder holder = HOLDER.get();
+        return holder == null || holder.storeIds() == null ? List.of() : holder.storeIds();
+    }
+
+    public static Long getCurrentStoreId() {
+        Holder holder = HOLDER.get();
+        return holder == null ? null : holder.currentStoreId();
+    }
+
     public static void clear() {
         HOLDER.remove();
     }

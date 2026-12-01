@@ -2,6 +2,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 export const TOKEN_KEY = 'saas_token'
+export const STORE_KEY = 'saas_store_id'
 
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
@@ -12,6 +13,10 @@ instance.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+  const storeId = localStorage.getItem(STORE_KEY)
+  if (storeId) {
+    config.headers['X-Store-Id'] = storeId
   }
   return config
 })
@@ -33,6 +38,7 @@ instance.interceptors.response.use(
     const message = error.response?.data?.message || error.message || '网络异常'
     if (status === 401) {
       localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(STORE_KEY)
       if (!window.location.pathname.startsWith('/login')) {
         window.location.href = '/login'
       }
@@ -48,5 +54,14 @@ export const request = {
   },
   post<T>(url: string, data?: unknown): Promise<T> {
     return instance.post(url, data) as unknown as Promise<T>
+  },
+  put<T>(url: string, data?: unknown): Promise<T> {
+    return instance.put(url, data) as unknown as Promise<T>
+  },
+  patch<T>(url: string, data?: unknown): Promise<T> {
+    return instance.patch(url, data) as unknown as Promise<T>
+  },
+  delete<T>(url: string): Promise<T> {
+    return instance.delete(url) as unknown as Promise<T>
   }
 }

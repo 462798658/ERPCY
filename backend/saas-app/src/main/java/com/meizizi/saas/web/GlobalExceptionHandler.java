@@ -68,6 +68,7 @@ public class GlobalExceptionHandler {
             case "40101" -> HttpStatus.UNAUTHORIZED;
             case "40301" -> HttpStatus.FORBIDDEN;
             case "40401" -> HttpStatus.NOT_FOUND;
+            case "42901" -> HttpStatus.TOO_MANY_REQUESTS;
             case "50301", "50302" -> HttpStatus.FORBIDDEN;
             default -> HttpStatus.BAD_REQUEST;
         };

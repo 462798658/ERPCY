@@ -42,8 +42,15 @@ saas:
     secret: ${JWT_SECRET:change-me-in-production-please-use-a-32-bytes-secret}
     expire-minutes: ${JWT_EXPIRE_MINUTES:120}
   auth:
-    # 本地无 Redis 时可设为 false，退化为纯 JWT 校验
+    # 本地无 Redis 时可设为 false，退化为纯 JWT + 回源校验
     session-store-enabled: ${AUTH_SESSION_STORE_ENABLED:true}
+    # 图形验证码
+    captcha-enabled: ${AUTH_CAPTCHA_ENABLED:true}
+    captcha-expire-seconds: ${AUTH_CAPTCHA_EXPIRE_SECONDS:120}
+    # 登录失败锁定
+    login-lock-enabled: ${AUTH_LOGIN_LOCK_ENABLED:true}
+    max-login-failures: ${AUTH_MAX_LOGIN_FAILURES:5}
+    lock-minutes: ${AUTH_LOCK_MINUTES:15}
   bootstrap:
     # 启动时写入演示租户/账号/门店，生产环境请关闭
     enabled: ${SAAS_BOOTSTRAP_ENABLED:true}

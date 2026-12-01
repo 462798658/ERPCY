@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { TOKEN_KEY } from '../api/http'
+import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,20 +26,46 @@ const router = createRouter({
           path: 'stores',
           name: 'stores',
           component: () => import('../views/StoreView.vue'),
-          meta: { title: '门店管理' }
+          meta: { title: '门店管理', permission: 'store:list' }
+        },
+        {
+          path: 'system/users',
+          name: 'users',
+          component: () => import('../views/UserView.vue'),
+          meta: { title: '员工管理', permission: 'system:user:list' }
+        },
+        {
+          path: 'system/roles',
+          name: 'roles',
+          component: () => import('../views/RoleView.vue'),
+          meta: { title: '角色权限', permission: 'system:role:list' }
         }
       ]
     }
   ]
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const token = localStorage.getItem(TOKEN_KEY)
   if (!to.meta.public && !token) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.name === 'login' && token) {
     return { name: 'dashboard' }
+  }
+  if (token) {
+    const auth = useAuthStore()
+    if (!auth.user) {
+      try {
+        await auth.loadCurrent()
+      } catch {
+        return { name: 'login' }
+      }
+    }
+    const permission = to.meta.permission as string | undefined
+    if (permission && !auth.hasPermission(permission)) {
+      return { name: 'dashboard' }
+    }
   }
   return true
 })

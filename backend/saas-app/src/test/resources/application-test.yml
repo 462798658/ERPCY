@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:saas_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+saas:
+  auth:
+    session-store-enabled: false
+    captcha-enabled: false
+    login-lock-enabled: false
+  bootstrap:
+    enabled: false
+
+logging:
+  level:
+    com.meizizi.saas: warn
