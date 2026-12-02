@@ -41,16 +41,22 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     private static final Long DEMO_TENANT_ID = 1001L;
 
     private static final List<Long> HQ_ADMIN_MENU_IDS = List.of(
-            1001L, 2000L, 2001L, 2002L, 2004L, 2005L, 3000L, 3001L, 3002L, 3003L,
+            1001L, 4000L, 4100L, 4200L, 4300L,
+            5000L, 5100L, 5200L, 5300L,
+            6000L, 6100L, 6200L,
+            7000L, 7100L, 7200L, 7300L, 7400L,
+            8000L, 8100L, 8200L,
+            2000L, 2010L, 2110L, 2210L, 2020L, 2030L,
             2101L, 2102L, 2103L, 2104L, 2105L,
             2201L, 2202L, 2203L, 2204L,
             2301L, 2302L, 2303L, 2304L,
             2401L, 2402L, 2403L, 2404L,
-            3101L, 3102L, 3103L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L);
+            3101L, 3102L, 3103L, 3110L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L, 3310L);
     private static final List<Long> STORE_MANAGER_MENU_IDS = List.of(
-            1001L, 2004L, 2005L, 3000L, 3001L, 3002L, 3003L,
-            2304L, 2401L, 2402L, 2403L, 2404L,
-            3101L, 3102L, 3103L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L);
+            1001L, 4000L, 4100L, 4200L,
+            2000L, 2020L, 2304L,
+            2401L, 2402L, 2403L, 2404L,
+            3101L, 3102L, 3103L, 3110L, 3201L, 3202L, 3203L, 3204L, 3301L, 3302L, 3310L);
 
     private final PlatTenantMapper tenantMapper;
     private final SysUserMapper userMapper;
