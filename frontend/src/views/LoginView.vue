@@ -12,6 +12,7 @@ const router = useRouter()
 
 const loading = ref(false)
 const captcha = ref<CaptchaResponse | null>(null)
+const captchaEnabled = ref(false)
 const form = reactive({
   tenantCode: 'demo',
   username: 'admin',
@@ -22,8 +23,10 @@ const form = reactive({
 async function loadCaptcha() {
   try {
     captcha.value = await fetchCaptcha()
+    captchaEnabled.value = Boolean(captcha.value.captchaId)
   } catch {
     captcha.value = null
+    captchaEnabled.value = false
   } finally {
     form.captchaCode = ''
   }
@@ -36,13 +39,16 @@ async function submit() {
     ElMessage.warning('请填写租户编码、账号和密码')
     return
   }
-  if (!form.captchaCode) {
+  if (captchaEnabled.value && !form.captchaCode) {
     ElMessage.warning('请输入验证码')
     return
   }
   loading.value = true
   try {
-    await auth.login({ ...form, captchaId: captcha.value?.captchaId })
+    await auth.login({
+      ...form,
+      captchaId: captchaEnabled.value ? captcha.value?.captchaId : undefined
+    })
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
     router.replace(redirect)
   } catch {
@@ -78,7 +84,7 @@ async function submit() {
             @keyup.enter="submit"
           />
         </el-form-item>
-        <el-form-item label="验证码">
+        <el-form-item v-if="captchaEnabled" label="验证码">
           <div class="captcha-row">
             <el-input
               v-model="form.captchaCode"

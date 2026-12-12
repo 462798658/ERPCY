@@ -37,6 +37,9 @@ public class CaptchaService {
     }
 
     public CaptchaResponse create() {
+        if (!isEnabled()) {
+            return new CaptchaResponse("", "");
+        }
         String code = randomCode();
         String captchaId = UUID.randomUUID().toString().replace("-", "");
         redisTemplate.opsForValue().set(TenantRedisKeys.captcha(captchaId), code,
