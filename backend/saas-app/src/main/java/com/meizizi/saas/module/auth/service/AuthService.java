@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -110,7 +111,7 @@ public class AuthService {
             recordLoginLog(tenantId, user.getId(), request.username(), clientIp, 1, "登录成功");
 
             UserInfo userInfo = new UserInfo(user.getId(), user.getUsername(), user.getDisplayName(),
-                    tenant.getId(), tenant.getName(), roleCodes, admin);
+                    tenant.getId(), tenant.getTenantName(), roleCodes, admin);
             return new LoginResponse(token, jwtService.getExpiresInSeconds(), userInfo,
                     stores, menus, permissions, null);
         } finally {
@@ -144,7 +145,7 @@ public class AuthService {
                 jwtService.getExpiresInSeconds());
 
         UserInfo userInfo = new UserInfo(user.getId(), user.getUsername(), user.getDisplayName(),
-                tenantId, tenant.getName(), roleCodes, admin);
+                tenantId, tenant.getTenantName(), roleCodes, admin);
         return new CurrentUserResponse(userInfo, stores, menus, permissions,
                 TenantContext.getCurrentStoreId());
     }
@@ -163,10 +164,18 @@ public class AuthService {
         try {
             SysLoginLog loginLog = new SysLoginLog();
             loginLog.setUserId(userId);
-            loginLog.setUsername(username);
-            loginLog.setIp(clientIp);
-            loginLog.setStatus(status);
-            loginLog.setMessage(message);
+            loginLog.setUserName(username);
+            loginLog.setModule("auth");
+            loginLog.setOperType(7);
+            loginLog.setRequestUrl("/api/v1/auth/login");
+            loginLog.setRequestMethod("POST");
+            loginLog.setRequestParam("");
+            loginLog.setResponseCode(status == 1 ? 200 : 401);
+            loginLog.setResponseMsg(message);
+            loginLog.setIp(clientIp == null ? "" : clientIp);
+            loginLog.setUserAgent("");
+            loginLog.setCostMs(0);
+            loginLog.setOperAt(LocalDateTime.now());
             loginLogMapper.insert(loginLog);
         } catch (Exception ex) {
             log.warn("记录登录日志失败: tenantId={}, username={}, reason={}",

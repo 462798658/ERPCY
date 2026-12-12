@@ -1,13 +1,18 @@
 package com.meizizi.saas.module.store.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("biz_store")
+@TableName("org_store")
 public class BizStore extends TenantBaseEntity {
 
+    @TableField("store_no")
     private String storeCode;
+
+    @TableField("store_name")
     private String name;
+
     private String address;
     private String phone;
     private Integer status;

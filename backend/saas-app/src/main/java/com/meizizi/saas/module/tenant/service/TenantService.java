@@ -20,7 +20,7 @@ public class TenantService {
 
     public PlatTenant requireActive(String code) {
         PlatTenant tenant = tenantMapper.selectOne(
-                Wrappers.<PlatTenant>lambdaQuery().eq(PlatTenant::getCode, code).last("limit 1")
+                Wrappers.<PlatTenant>lambdaQuery().eq(PlatTenant::getTenantNo, code).last("limit 1")
         );
         if (tenant == null) {
             throw new BizException(ErrorCode.TENANT_DISABLED.getCode(), "租户不存在或已停用");

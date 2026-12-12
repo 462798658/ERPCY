@@ -3,11 +3,14 @@ package com.meizizi.saas.module.auth.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("sys_user_store")
+/**
+ * 用户门店数据范围，对应 emp_user_store；store_id 即授权门店ID。
+ */
+@TableName("emp_user_store")
 public class SysUserStore extends TenantBaseEntity {
 
     private Long userId;
-    private Long storeId;
+    private Integer isDefault;
 
     public Long getUserId() {
         return userId;
@@ -17,11 +20,11 @@ public class SysUserStore extends TenantBaseEntity {
         this.userId = userId;
     }
 
-    public Long getStoreId() {
-        return storeId;
+    public Integer getIsDefault() {
+        return isDefault;
     }
 
-    public void setStoreId(Long storeId) {
-        this.storeId = storeId;
+    public void setIsDefault(Integer isDefault) {
+        this.isDefault = isDefault;
     }
 }

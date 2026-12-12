@@ -27,7 +27,10 @@ public abstract class BaseEntity {
 
     @TableLogic
     @TableField(fill = FieldFill.INSERT)
-    private Integer deleted;
+    private Integer isDeleted;
+
+    @TableField(fill = FieldFill.INSERT)
+    private Integer version;
 
     public Long getId() {
         return id;
@@ -69,11 +72,19 @@ public abstract class BaseEntity {
         this.updatedBy = updatedBy;
     }
 
-    public Integer getDeleted() {
-        return deleted;
+    public Integer getIsDeleted() {
+        return isDeleted;
     }
 
-    public void setDeleted(Integer deleted) {
-        this.deleted = deleted;
+    public void setIsDeleted(Integer isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
     }
 }

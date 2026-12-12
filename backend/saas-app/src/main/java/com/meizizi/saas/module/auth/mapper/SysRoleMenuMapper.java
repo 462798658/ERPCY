@@ -12,6 +12,6 @@ public interface SysRoleMenuMapper extends BaseMapper<SysRoleMenu> {
     /**
      * 物理删除角色菜单关系，便于重新分配权限。
      */
-    @Delete("DELETE FROM sys_role_menu WHERE role_id = #{roleId}")
+    @Delete("DELETE FROM emp_role_permission WHERE role_id = #{roleId}")
     int deleteByRoleId(@Param("roleId") Long roleId);
 }

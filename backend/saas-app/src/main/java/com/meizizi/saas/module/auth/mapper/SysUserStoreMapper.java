@@ -12,6 +12,6 @@ public interface SysUserStoreMapper extends BaseMapper<SysUserStore> {
     /**
      * 物理删除用户门店关系，避免逻辑删除后重新授权时唯一键冲突。
      */
-    @Delete("DELETE FROM sys_user_store WHERE user_id = #{userId}")
+    @Delete("DELETE FROM emp_user_store WHERE user_id = #{userId}")
     int deleteByUserId(@Param("userId") Long userId);
 }

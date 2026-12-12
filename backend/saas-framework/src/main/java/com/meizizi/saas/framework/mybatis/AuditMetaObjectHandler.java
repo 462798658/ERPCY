@@ -18,7 +18,9 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
         strictInsertFill(metaObject, "updatedAt", LocalDateTime.class, now);
         strictInsertFill(metaObject, "createdBy", Long.class, userId == null ? 0L : userId);
         strictInsertFill(metaObject, "updatedBy", Long.class, userId == null ? 0L : userId);
-        strictInsertFill(metaObject, "deleted", Integer.class, 0);
+        strictInsertFill(metaObject, "isDeleted", Integer.class, 0);
+        strictInsertFill(metaObject, "version", Integer.class, 0);
+        strictInsertFill(metaObject, "storeId", Long.class, 0L);
         Long tenantId = TenantContext.getTenantId();
         if (tenantId != null && metaObject.hasSetter("tenantId")) {
             strictInsertFill(metaObject, "tenantId", Long.class, tenantId);

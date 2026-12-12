@@ -1,32 +1,37 @@
 package com.meizizi.saas.module.tenant.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.BaseEntity;
 
 import java.time.LocalDateTime;
 
-@TableName("plat_tenant")
+@TableName("sys_tenant")
 public class PlatTenant extends BaseEntity {
 
-    private String code;
-    private String name;
+    @TableField("tenant_no")
+    private String tenantNo;
+
+    @TableField("tenant_name")
+    private String tenantName;
+
     private Integer status;
     private LocalDateTime expireAt;
 
-    public String getCode() {
-        return code;
+    public String getTenantNo() {
+        return tenantNo;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setTenantNo(String tenantNo) {
+        this.tenantNo = tenantNo;
     }
 
-    public String getName() {
-        return name;
+    public String getTenantName() {
+        return tenantName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTenantName(String tenantName) {
+        this.tenantName = tenantName;
     }
 
     public Integer getStatus() {

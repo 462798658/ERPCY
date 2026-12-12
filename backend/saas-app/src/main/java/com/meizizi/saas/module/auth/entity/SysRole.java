@@ -1,15 +1,24 @@
 package com.meizizi.saas.module.auth.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("sys_role")
+@TableName("emp_role")
 public class SysRole extends TenantBaseEntity {
 
+    @TableField("role_code")
     private String code;
+
+    @TableField("role_name")
     private String name;
-    private String dataScope;
+
+    /** 数据范围：1全部 2本区域 3本门店 4本人 */
+    private Integer dataScope;
+
+    @TableField("is_system")
     private Integer builtIn;
+
     private Integer status;
 
     public String getCode() {
@@ -28,11 +37,11 @@ public class SysRole extends TenantBaseEntity {
         this.name = name;
     }
 
-    public String getDataScope() {
+    public Integer getDataScope() {
         return dataScope;
     }
 
-    public void setDataScope(String dataScope) {
+    public void setDataScope(Integer dataScope) {
         this.dataScope = dataScope;
     }
 

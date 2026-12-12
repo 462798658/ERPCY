@@ -19,12 +19,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 菜单读取与权限计算。sys_menu 为全局表，sys_role_menu 受租户隔离。
+ * 菜单读取与权限计算。emp_permission 按租户维护，emp_role_permission 记录授权关系。
  */
 @Service
 public class MenuService {
 
-    public static final String TYPE_BUTTON = "BUTTON";
+    public static final int TYPE_DIR = 1;
+    public static final int TYPE_MENU = 2;
+    public static final int TYPE_BUTTON = 3;
     public static final String ROLE_HQ_ADMIN = "HQ_ADMIN";
 
     private final SysMenuMapper menuMapper;
@@ -51,7 +53,7 @@ public class MenuService {
      */
     public List<MenuVO> routableTree(boolean admin, List<SysRole> roles) {
         List<SysMenu> menus = menusForRoles(admin, roles).stream()
-                .filter(menu -> !TYPE_BUTTON.equals(menu.getType()))
+                .filter(menu -> !isButton(menu))
                 .toList();
         return buildTree(menus, false);
     }
@@ -129,7 +131,7 @@ public class MenuService {
                                        Set<Long> existing,
                                        boolean includeButtons) {
         List<SysMenu> children = byParent.getOrDefault(parentId, List.of()).stream()
-                .filter(menu -> includeButtons || !TYPE_BUTTON.equals(menu.getType()))
+                .filter(menu -> includeButtons || !isButton(menu))
                 .sorted(Comparator.comparing(SysMenu::getSort, Comparator.nullsLast(Integer::compareTo))
                         .thenComparing(SysMenu::getId))
                 .toList();
@@ -145,7 +147,7 @@ public class MenuService {
             for (SysMenu menu : menusOf(byParent)) {
                 boolean orphan = menu.getParentId() != null && menu.getParentId() != 0L
                         && !existing.contains(menu.getParentId());
-                if (orphan && (includeButtons || !TYPE_BUTTON.equals(menu.getType()))) {
+                if (orphan && (includeButtons || !isButton(menu))) {
                     result.add(toVO(menu, List.of()));
                 }
             }
@@ -159,8 +161,23 @@ public class MenuService {
         return all;
     }
 
+    private boolean isButton(SysMenu menu) {
+        return menu.getType() != null && menu.getType() == TYPE_BUTTON;
+    }
+
+    private String typeName(Integer type) {
+        if (type == null) {
+            return "MENU";
+        }
+        return switch (type) {
+            case TYPE_DIR -> "DIR";
+            case TYPE_BUTTON -> "BUTTON";
+            default -> "MENU";
+        };
+    }
+
     private MenuVO toVO(SysMenu menu, List<MenuVO> children) {
-        return new MenuVO(menu.getId(), menu.getParentId(), menu.getName(), menu.getType(),
+        return new MenuVO(menu.getId(), menu.getParentId(), menu.getName(), typeName(menu.getType()),
                 menu.getPath(), menu.getPermission(), menu.getIcon(), menu.getSort(), children);
     }
 }

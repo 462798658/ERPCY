@@ -48,7 +48,7 @@ public class UserPermissionService {
 
     public List<StoreVO> loadStores(Long userId, boolean admin, List<SysRole> roles) {
         boolean allStores = admin || roles.stream()
-                .anyMatch(role -> "ALL".equalsIgnoreCase(role.getDataScope()));
+                .anyMatch(role -> role.getDataScope() != null && role.getDataScope() == 1);
 
         if (allStores) {
             return storeMapper.selectList(

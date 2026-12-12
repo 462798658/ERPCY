@@ -1,16 +1,24 @@
 package com.meizizi.saas.module.auth.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("sys_user")
+@TableName("emp_user")
 public class SysUser extends TenantBaseEntity {
 
     private String username;
+
+    @TableField("password_hash")
     private String password;
+
+    @TableField("real_name")
     private String displayName;
+
     private String phone;
     private Integer status;
+
+    @TableField("is_super")
     private Boolean isAdmin;
 
     public String getUsername() {

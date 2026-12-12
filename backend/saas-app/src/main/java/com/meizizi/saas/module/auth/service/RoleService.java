@@ -17,12 +17,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
 public class RoleService {
 
-    private static final Set<String> DATA_SCOPES = Set.of("ALL", "STORE", "SELF");
+    /** 数据范围编码：1全部 2本区域 3本门店 4本人 */
+    private static final Map<String, Integer> DATA_SCOPE_CODES = Map.of(
+            "ALL", 1, "REGION", 2, "STORE", 3, "SELF", 4);
 
     private final SysRoleMapper roleMapper;
     private final SysRoleMenuMapper roleMenuMapper;
@@ -114,11 +117,11 @@ public class RoleService {
 
     private void applyEditable(SysRole role, RoleSaveRequest request) {
         String dataScope = request.dataScope() == null ? "STORE" : request.dataScope().trim().toUpperCase();
-        if (!DATA_SCOPES.contains(dataScope)) {
-            throw new BizException(ErrorCode.PARAM_INVALID.getCode(), "数据范围仅支持 ALL/STORE/SELF");
+        if (!DATA_SCOPE_CODES.containsKey(dataScope)) {
+            throw new BizException(ErrorCode.PARAM_INVALID.getCode(), "数据范围仅支持 ALL/REGION/STORE/SELF");
         }
         role.setName(request.name().trim());
-        role.setDataScope(dataScope);
+        role.setDataScope(DATA_SCOPE_CODES.get(dataScope));
         role.setStatus(request.status() == null ? 1 : request.status());
     }
 
@@ -151,7 +154,19 @@ public class RoleService {
         List<Long> menuIds = MenuService.ROLE_HQ_ADMIN.equals(role.getCode())
                 ? menuService.listAll().stream().map(SysMenu::getId).toList()
                 : menuService.menuIdsForRole(role.getId());
-        return new RoleVO(role.getId(), role.getCode(), role.getName(), role.getDataScope(),
+        return new RoleVO(role.getId(), role.getCode(), role.getName(), dataScopeName(role.getDataScope()),
                 role.getBuiltIn(), role.getStatus(), menuIds);
+    }
+
+    private String dataScopeName(Integer dataScope) {
+        if (dataScope == null) {
+            return "STORE";
+        }
+        return switch (dataScope) {
+            case 1 -> "ALL";
+            case 2 -> "REGION";
+            case 4 -> "SELF";
+            default -> "STORE";
+        };
     }
 }

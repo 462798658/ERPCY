@@ -1,12 +1,16 @@
 package com.meizizi.saas.module.auth.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("sys_role_menu")
+@TableName("emp_role_permission")
 public class SysRoleMenu extends TenantBaseEntity {
 
+    @TableField("role_id")
     private Long roleId;
+
+    @TableField("permission_id")
     private Long menuId;
 
     public Long getRoleId() {

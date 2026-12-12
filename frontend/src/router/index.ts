@@ -23,6 +23,30 @@ const router = createRouter({
           meta: { title: '工作台' }
         },
         {
+          path: 'basic/table/area',
+          name: 'table-area',
+          component: () => import('../views/TableAreaView.vue'),
+          meta: { title: '桌台区域', permission: 'basic:tableArea:list' }
+        },
+        {
+          path: 'basic/table/list',
+          name: 'table-list',
+          component: () => import('../views/TableView.vue'),
+          meta: { title: '桌台管理', permission: 'basic:table:list' }
+        },
+        {
+          path: 'basic/dish/category',
+          name: 'dish-category',
+          component: () => import('../views/DishCategoryView.vue'),
+          meta: { title: '菜品分类', permission: 'basic:dishCategory:list' }
+        },
+        {
+          path: 'basic/dish/list',
+          name: 'dish-list',
+          component: () => import('../views/DishView.vue'),
+          meta: { title: '菜品资料', permission: 'basic:dish:list' }
+        },
+        {
           path: 'stores',
           name: 'stores',
           component: () => import('../views/StoreView.vue'),

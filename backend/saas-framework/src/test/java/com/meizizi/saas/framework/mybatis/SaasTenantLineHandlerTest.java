@@ -24,15 +24,17 @@ class SaasTenantLineHandlerTest {
 
     @Test
     void ignoresPlatformAndGlobalTables() {
-        assertTrue(handler.ignoreTable("plat_tenant"));
-        assertTrue(handler.ignoreTable("sys_menu"));
+        assertTrue(handler.ignoreTable("sys_tenant"));
+        assertTrue(handler.ignoreTable("sys_platform_user"));
+        assertTrue(handler.ignoreTable("sys_dict_item"));
         assertTrue(handler.ignoreTable("flyway_schema_history"));
     }
 
     @Test
     void appliesToTenantBusinessTables() {
-        assertFalse(handler.ignoreTable("biz_store"));
-        assertFalse(handler.ignoreTable("sys_user"));
+        assertFalse(handler.ignoreTable("org_store"));
+        assertFalse(handler.ignoreTable("emp_user"));
+        assertFalse(handler.ignoreTable("dish_info"));
     }
 
     @Test

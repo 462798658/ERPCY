@@ -69,6 +69,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** 门店级页面使用：未选择门店时自动落到第一个授权门店 */
+  function ensureStore(): number | null {
+    if (currentStoreId.value !== null) {
+      return currentStoreId.value
+    }
+    const first = stores.value[0]
+    if (first) {
+      setCurrentStore(first.id)
+      return first.id
+    }
+    return null
+  }
+
   function hasPermission(code: string): boolean {
     if (user.value?.admin) {
       return true
@@ -103,6 +116,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     loadCurrent,
     setCurrentStore,
+    ensureStore,
     hasPermission,
     logout
   }

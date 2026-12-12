@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useAuthStore } from '../stores/auth'
+import SidebarMenu from '../components/SidebarMenu.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -40,26 +41,7 @@ async function handleLogout() {
     <el-aside width="220px" class="aside">
       <div class="brand">小鹿餐饮 SaaS</div>
       <el-menu :default-active="activeMenu" router class="menu">
-        <template v-for="menu in auth.menus" :key="menu.id">
-          <el-sub-menu
-            v-if="menu.children && menu.children.length"
-            :index="menu.path || String(menu.id)"
-          >
-            <template #title>
-              <span>{{ menu.name }}</span>
-            </template>
-            <el-menu-item
-              v-for="child in menu.children"
-              :key="child.id"
-              :index="child.path || String(child.id)"
-            >
-              {{ child.name }}
-            </el-menu-item>
-          </el-sub-menu>
-          <el-menu-item v-else-if="menu.path" :index="menu.path">
-            {{ menu.name }}
-          </el-menu-item>
-        </template>
+        <SidebarMenu v-for="menu in auth.menus" :key="menu.id" :menu="menu" />
       </el-menu>
     </el-aside>
     <el-container>

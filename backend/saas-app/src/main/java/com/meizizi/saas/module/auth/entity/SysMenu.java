@@ -4,17 +4,23 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.BaseEntity;
 
-@TableName("sys_menu")
+@TableName("emp_permission")
 public class SysMenu extends BaseEntity {
 
     private Long parentId;
+
+    @TableField("perm_name")
     private String name;
 
-    @TableField("menu_type")
-    private String type;
+    /** 权限类型：1目录 2菜单 3按钮 4接口 */
+    @TableField("perm_type")
+    private Integer type;
 
     private String path;
+
+    @TableField("perm_code")
     private String permission;
+
     private String icon;
 
     @TableField("sort_no")
@@ -38,11 +44,11 @@ public class SysMenu extends BaseEntity {
         this.name = name;
     }
 
-    public String getType() {
+    public Integer getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(Integer type) {
         this.type = type;
     }
 

@@ -3,7 +3,7 @@ package com.meizizi.saas.module.auth.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.meizizi.saas.module.common.entity.TenantBaseEntity;
 
-@TableName("sys_user_role")
+@TableName("emp_user_role")
 public class SysUserRole extends TenantBaseEntity {
 
     private Long userId;
