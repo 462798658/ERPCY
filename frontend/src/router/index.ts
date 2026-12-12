@@ -1,6 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { TOKEN_KEY } from '../api/http'
+import { formResources, listResources } from '../config/basicResources'
 import { useAuthStore } from '../stores/auth'
+
+const basicCrudRoutes = [
+  ...listResources.map((def) => ({
+    path: def.path.replace(/^\//, ''),
+    name: `basic-${def.key}`,
+    component: () => import('../views/SimpleCrudView.vue'),
+    meta: { title: def.title, permission: def.permission, resource: def.key }
+  })),
+  ...formResources.map((def) => ({
+    path: def.path.replace(/^\//, ''),
+    name: `basic-${def.key}`,
+    component: () => import('../views/SettingFormView.vue'),
+    meta: { title: def.title, permission: def.permission, resource: def.key }
+  }))
+]
 
 const router = createRouter({
   history: createWebHistory(),
@@ -63,7 +79,8 @@ const router = createRouter({
           name: 'roles',
           component: () => import('../views/RoleView.vue'),
           meta: { title: '角色权限', permission: 'system:role:list' }
-        }
+        },
+        ...basicCrudRoutes
       ]
     }
   ]
